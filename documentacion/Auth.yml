@@ -1,0 +1,98 @@
+openapi: 3.0.3
+info:
+  title: API Sistema de Soporte con Tickets
+  description: Documentación de los endpoints de autenticación y gestión de usuarios.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8081
+
+paths:
+  /createUsuario:
+    post:
+      summary: Crear un nuevo usuario
+      description: Crea un usuario nuevo con su rol asignado. La contraseña se almacena encriptada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: estiven
+                email:
+                  type: string
+                  example: estiven@email.com
+                password:
+                  type: string
+                  example: 123
+                roles:
+                  type: array
+                  items:
+                    type: string
+                  example: ["ADMIN"]
+      responses:
+        "201":
+          description: Usuario creado correctamente
+        "400":
+          description: Error en los datos enviados
+
+  /login:
+    post:
+      summary: Login de usuario
+      description: Genera un **token JWT** para autenticación en el sistema.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: estiven
+                password:
+                  type: string
+                  example: 123
+      responses:
+        "200":
+          description: Login exitoso. Devuelve un token JWT.
+        "403":
+          description: Credenciales inválidas
+
+  /access:
+    get:
+      summary: Ingreso a la plataforma
+      description: Verifica que el usuario tenga un token válido. Requiere enviar el **Bearer Token** obtenido en el login.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Acceso concedido
+        "403":
+          description: Acceso denegado
+
+  /deleteUsuario:
+    delete:
+      summary: Eliminar un usuario
+      description: Elimina un usuario existente mediante su **id**.
+      parameters:
+        - in: query
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Usuario eliminado correctamente
+        "404":
+          description: Usuario no encontrado
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
